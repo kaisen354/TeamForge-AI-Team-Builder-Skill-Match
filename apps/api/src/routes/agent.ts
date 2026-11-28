@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
+import { followUpGraph } from '../agent/followup.js';
+import { conciergeGraph } from '../agent/graph.js';
 import { refineRun } from '../agent/refine.js';
 import { chooseOption, runConcierge } from '../agent/run.js';
 import { aiConfig } from '../lib/ai.js';
@@ -48,4 +50,10 @@ agentRouter.post('/runs/:runId/refine', limiter, async (req, res) => {
 /** GET /agent/health → which providers are live, fallback counts, cooldowns (for Agent Ops) */
 agentRouter.get('/health', (_req, res) => {
   res.json({ success: true, data: aiConfig() });
+});
+
+/** GET /agent/graph → the LangGraph graphs as Mermaid text, to show how the agents are wired */
+agentRouter.get('/graph', async (_req, res) => {
+  const [concierge, followUp] = await Promise.all([conciergeGraph.getGraphAsync(), followUpGraph.getGraphAsync()]);
+  res.json({ success: true, data: { concierge: concierge.drawMermaid(), followUp: followUp.drawMermaid() } });
 });
