@@ -6,19 +6,21 @@ import { Concierge } from './screens/Concierge';
 import { Match } from './screens/Match';
 import { Teams } from './screens/Teams';
 import { Profile } from './screens/Profile';
+import { Events } from './screens/Events';
 import { Avatar } from './components/ui';
 import { inNative, useNativeBridge } from './lib/native';
 
-type Tab = 'ask' | 'projects' | 'teams' | 'me';
+type Tab = 'ask' | 'projects' | 'teams' | 'events' | 'me';
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'ask', label: 'Assistant', icon: 'M4 5h16v10H9l-5 4V5z' },
   { id: 'projects', label: 'Projects', icon: 'M4 6h16M4 12h16M4 18h10' },
   { id: 'teams', label: 'Teams', icon: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 19c0-3 3-5 6-5s6 2 6 5m0-5c3 0 8 1 8 5' },
+  { id: 'events', label: 'Events', icon: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3' },
   { id: 'me', label: 'Profile', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-4 3-6 7-6s7 2 7 6' },
 ];
 
 // Each tab has a path, so the Expo shell can load one directly (/feed, /concierge) or NAVIGATE from a push.
-const PATHS: Record<Tab, string> = { ask: '/concierge', projects: '/feed', teams: '/teams', me: '/profile' };
+const PATHS: Record<Tab, string> = { ask: '/concierge', projects: '/feed', teams: '/teams', events: '/events', me: '/profile' };
 const readTab = (): Tab => {
   const legacy = window.location.hash.slice(1); // old #teams links
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -29,12 +31,16 @@ const readTab = (): Tab => {
 export default function App() {
   const session = useSession();
   const [tab, setTab] = useState<Tab>(readTab);
+  const [path, setPath] = useState(() => window.location.pathname);
   const [invites, setInvites] = useState(0);
   const [name, setName] = useState('');
   const userId = session?.user.id;
 
   useEffect(() => {
-    const onPop = () => setTab(readTab());
+    const onPop = () => {
+      setTab(readTab());
+      setPath(window.location.pathname);
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -42,6 +48,7 @@ export default function App() {
   const navigate = useCallback((path: string) => {
     if (path !== window.location.pathname) window.history.pushState(null, '', path);
     setTab(readTab());
+    setPath(window.location.pathname);
     window.scrollTo({ top: 0 });
   }, []);
   const { online } = useNativeBridge(navigate);
@@ -88,6 +95,7 @@ export default function App() {
         {tab === 'ask' && <Concierge />}
         {tab === 'projects' && <Match userId={userId} />}
         {tab === 'teams' && <Teams userId={userId} onInvitesChange={onInvitesChange} />}
+        {tab === 'events' && <Events path={path} navigate={navigate} />}
         {tab === 'me' && <Profile userId={userId} />}
       </main>
     );
@@ -110,6 +118,7 @@ export default function App() {
         {tab === 'ask' && <Concierge />}
         {tab === 'projects' && <Match userId={userId} />}
         {tab === 'teams' && <Teams userId={userId} onInvitesChange={onInvitesChange} />}
+        {tab === 'events' && <Events path={path} navigate={navigate} />}
         {tab === 'me' && <Profile userId={userId} />}
       </main>
 
