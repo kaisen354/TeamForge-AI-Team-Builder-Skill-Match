@@ -1,0 +1,22 @@
+{
+  "name": "@teamforge/mobile",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.106.2",
+    "@teamforge/trust-bridge": "file:../../packages/trust-bridge",
+    "expo": "~56.0.24",
+    "expo-local-authentication": "~56.0.5",
+    "expo-screen-capture": "~56.0.5",
+    "expo-secure-store": "~56.0.4",
+    "react": "19.2.3",
+    "react-native": "0.85.3",
+    "react-native-url-polyfill": "^4.0.0",
+    "react-native-webview": "13.16.1"
+  }
+}

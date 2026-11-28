@@ -1,26 +1,7 @@
-# Web – Next.js app (rendered in the WebView)
+# TeamForge WebView
 
-The web layer of TeamForge AI: core workflows, forms, search/filters, dashboards and the AI concierge.
+The React and Vite app currently provides pending invitation review inside the Expo shell. The feed, project screens, and AI chat can use the same bridge when added.
 
-## Folders
-| Folder | What goes here |
-|---|---|
-| `app/` | Pages: `feed`, `projects/[id]`, `projects/new`, `dashboard`, `concierge` |
-| `app/api/` | `agent/route.ts` (LLM tool-calling loop), `match/route.ts`, `actions/[id]/approve/route.ts` |
-| `components/` | shadcn/ui components, match cards, approval cards, filters |
-| `lib/` | `supabase.ts`, `agent-tools.ts`, `matching.ts`, `bridge.ts` (receives token/theme from native) |
+Run `npm ci` and `npm run dev` from `apps/web`, or run `npm run build` and serve `dist` over HTTPS. Set the resulting URL in `EXPO_PUBLIC_WEB_URL` in the mobile app.
 
-## Agent tools
-- `search_candidates` – pgvector + filters
-- `score_match` – skill overlap + similarity + availability
-- `draft_intro_message`
-- `suggest_role_split`
-- `create_team` / `send_invite` – **only after user approval** (stored in `agent_actions`)
-
-## Setup
-```bash
-npx create-next-app@latest . --ts --tailwind --app
-npx shadcn@latest init
-cp .env.example .env.local
-npm run dev
-```
+The shared `@teamforge/trust-bridge` package validates native messages. This screen waits for `UNLOCKED`, reports throttled activity, and discards the current approval card when locked. The native shell owns authentication and makes the approval API calls. The WebView receives approval content and status without receiving access or refresh tokens.

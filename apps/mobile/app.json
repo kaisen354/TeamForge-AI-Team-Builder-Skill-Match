@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "TeamForge",
+    "slug": "teamforge",
+    "android": { "package": "com.teamforge.mobile" },
+    "ios": { "bundleIdentifier": "com.teamforge.mobile" },
+    "plugins": ["expo-secure-store", ["expo-local-authentication", {
+      "faceIDPermission": "Allow TeamForge to unlock your workspace and confirm invitations."
+    }]]
+  }
+}

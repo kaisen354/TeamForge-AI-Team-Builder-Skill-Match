@@ -1,0 +1,12 @@
+{
+  "name": "@teamforge/web",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite --host", "build": "vite build" },
+  "dependencies": {
+    "@teamforge/trust-bridge": "file:../../packages/trust-bridge",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": { "vite": "^7.0.0" }
+}
