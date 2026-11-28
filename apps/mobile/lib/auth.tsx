@@ -29,6 +29,8 @@ interface AuthCtx {
   /** useBiometrics is remembered for a sign-in that arrives through the email link instead of the code */
   sendCode: (email: string, useBiometrics?: boolean) => Promise<void>;
   verifyCode: (email: string, code: string, useBiometrics: boolean) => Promise<void>;
+  /** Email + password, e.g. the seeded demo students (they can't receive email) */
+  signInWithPassword: (email: string, password: string, useBiometrics: boolean) => Promise<void>;
   /** Set when the app was opened from an expired or broken sign-in link */
   linkError: string | null;
   unlock: () => Promise<boolean>;
@@ -195,6 +197,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await finishSignIn(verified, useBiometrics);
   }, [finishSignIn]);
 
+  const signInWithPassword = useCallback(async (email: string, password: string, useBiometrics: boolean) => {
+    let verified = mockSession(email);
+    if (supabase) {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data.session) throw error ?? new Error('Sign-in did not create a session.');
+      verified = toAuthSession(data.session);
+    } else {
+      await SecureStore.setItemAsync(MOCK_KEY, email);
+    }
+    await finishSignIn(verified, useBiometrics);
+  }, [finishSignIn]);
+
   // Sign in from the link in the email, whether it cold-starts the app or arrives while it is open
   useEffect(() => {
     const client = supabase;
@@ -271,9 +285,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [checkTrust, savedSession]);
 
   const value = useMemo(
-    () => ({ status, session: status === 'signedIn' ? savedSession : null, sendCode, verifyCode, linkError,
-      unlock, signOut, canUnlockWithBiometrics, configureBiometrics, markActivity, warningSeconds, foreground }),
-    [status, savedSession, sendCode, verifyCode, linkError, unlock, signOut, canUnlockWithBiometrics,
+    () => ({ status, session: status === 'signedIn' ? savedSession : null, sendCode, verifyCode, signInWithPassword,
+      linkError, unlock, signOut, canUnlockWithBiometrics, configureBiometrics, markActivity, warningSeconds, foreground }),
+    [status, savedSession, sendCode, verifyCode, signInWithPassword, linkError, unlock, signOut, canUnlockWithBiometrics,
       configureBiometrics, markActivity, warningSeconds, foreground],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

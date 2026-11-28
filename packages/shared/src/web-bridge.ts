@@ -1,5 +1,5 @@
 /**
- * Helper for the WEB app (Next.js). Import in a client component:
+ * Helper for the WEB app (apps/web, React + Vite). The glue lives in apps/web/src/lib/native.ts:
  *
  *   import { getNativeBoot, onNativeMessage, postToNative, isInNativeApp } from '@teamforge/shared/web-bridge';
  *

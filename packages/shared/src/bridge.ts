@@ -1,7 +1,7 @@
 /**
  * Native shell <-> WebView bridge contract.
  *
- * Owned jointly by the mobile (Expo) and web (Next.js) apps.
+ * Owned jointly by the mobile (Expo) and web (React + Vite) apps.
  * Change this file in one PR for both sides, never one side alone.
  */
 

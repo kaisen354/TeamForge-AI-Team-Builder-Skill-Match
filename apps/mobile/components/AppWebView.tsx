@@ -34,7 +34,7 @@ function sameWebOrigin(value: string) {
 }
 
 /**
- * The hybrid core: hosts a page of the Next.js app, hands it the session and theme,
+ * The hybrid core: hosts a page of the web app (apps/web, React + Vite), hands it the session and theme,
  * and turns its bridge messages into native actions.
  */
 export const AppWebView = forwardRef<AppWebViewHandle, Props>(function AppWebView({ path, onWebMessage }, ref) {
@@ -137,7 +137,7 @@ export const AppWebView = forwardRef<AppWebViewHandle, Props>(function AppWebVie
         <EmptyState
           icon="globe"
           title="Web app not connected"
-          body={`Set EXPO_PUBLIC_WEB_URL in apps/mobile/.env to the deployed web app (or http://<laptop-ip>:3000), then restart Expo.\n\nThis tab will load ${path} from it.`}
+          body={`Set EXPO_PUBLIC_WEB_URL in apps/mobile/.env to the deployed web app (or http://<laptop-ip>:5173 or a tunnel URL), then restart Expo.\n\nThis tab will load ${path} from it.`}
         />
       </View>
     );

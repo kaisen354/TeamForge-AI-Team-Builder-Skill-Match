@@ -13,10 +13,11 @@ const RESEND_AFTER = 60;
 
 export default function Login() {
   const { colors } = useTheme();
-  const { sendCode, verifyCode, linkError } = useAuth();
+  const { sendCode, verifyCode, signInWithPassword, linkError } = useAuth();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [password, setPassword] = useState('');
+  const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [canBio, setCanBio] = useState(false);
@@ -56,7 +57,7 @@ export default function Login() {
 
   async function onVerify() {
     setError(null);
-    if (code.trim().length < 6) return setError('Enter the 6-digit code from your email.');
+    if (code.trim().length < 6) return setError('Enter the code from your email.');
     setBusy(true);
     try {
       await verifyCode(email.trim(), code.trim(), canBio && useBio);
@@ -66,6 +67,27 @@ export default function Login() {
       setBusy(false);
     }
   }
+
+  async function onPasswordSignIn() {
+    setError(null);
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Enter a valid email address.');
+    if (!password) return setError('Enter your password.');
+    setBusy(true);
+    try {
+      await signInWithPassword(email.trim(), password, canBio && useBio);
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : 'Could not sign in. Check the email and password.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const goTo = (next: 'email' | 'password') => {
+    setError(null);
+    setCode('');
+    setPassword('');
+    setStep(next);
+  };
 
   const shownError = error ?? linkError;
 
@@ -102,25 +124,57 @@ export default function Login() {
                   onSubmitEditing={onSend}
                 />
                 <Button title="Send login code" onPress={onSend} loading={busy} />
+                <Button title="Sign in with a password instead" variant="ghost" onPress={() => goTo('password')} />
+              </>
+            ) : step === 'password' ? (
+              <>
+                <Text style={{ fontSize: 13, fontWeight: '500', color: colors.text }}>Email</Text>
+                <TextInput
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="aarav.sharma@demo.teamforge.app"
+                  placeholderTextColor={colors.textFaint}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  accessibilityLabel="Email"
+                  style={input}
+                />
+                <Text style={{ fontSize: 13, fontWeight: '500', color: colors.text }}>Password</Text>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Password"
+                  placeholderTextColor={colors.textFaint}
+                  autoCapitalize="none"
+                  autoComplete="current-password"
+                  secureTextEntry
+                  accessibilityLabel="Password"
+                  style={input}
+                  onSubmitEditing={onPasswordSignIn}
+                />
+                <Button title="Sign in" onPress={onPasswordSignIn} loading={busy} />
+                <Button title="Email me a login code instead" variant="ghost" onPress={() => goTo('email')} />
               </>
             ) : (
               <>
                 {!isMockAuth && isDemoEmail(email) ? (
                   <Text style={{ fontSize: 13, color: colors.textMuted, lineHeight: 19 }}>
                     <Text style={{ color: colors.text, fontWeight: '600' }}>{email}</Text> is a demo account, so no email was sent.
-                    Get its code with scripts/login-code.ts in apps/api.
+                    Get its code with scripts/login-code.ts in apps/api, or go back and sign in with its password.
                   </Text>
                 ) : (
                   <Text style={{ fontSize: 13, color: colors.textMuted, lineHeight: 19 }}>
                     We sent a sign-in email to <Text style={{ color: colors.text, fontWeight: '600' }}>{email}</Text>.
                     {isMockAuth
                       ? '  (demo mode: any 6 digits work)'
-                      : ' Enter the 6-digit code from it, or open the email on this phone and tap its link.'}
+                      : ' Enter the code from it, or open the email on this phone and tap its link.'}
                   </Text>
                 )}
                 <TextInput
                   value={code}
-                  onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))}
+                  // Supabase sends 6-10 digits depending on the project's "Email OTP Length" setting
+                  onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 10))}
                   placeholder="123456"
                   placeholderTextColor={colors.textFaint}
                   keyboardType="number-pad"
@@ -136,7 +190,7 @@ export default function Login() {
                   onPress={onSend}
                   disabled={busy || resendIn > 0}
                 />
-                <Button title="Use a different email" variant="ghost" onPress={() => { setStep('email'); setCode(''); setError(null); }} />
+                <Button title="Use a different email" variant="ghost" onPress={() => goTo('email')} />
               </>
             )}
             {shownError ? <Text accessibilityLiveRegion="polite" style={{ color: colors.danger, fontSize: 13 }}>{shownError}</Text> : null}

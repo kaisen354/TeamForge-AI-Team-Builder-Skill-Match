@@ -141,18 +141,29 @@ What the mobile app reads directly with the user's session (so RLS must allow it
 
 `availability.day_of_week`: 0 = Sunday. The app maps time ranges to morning (06–12), afternoon (12–17), evening (17–23).
 
-**Seed data**: `cd apps/api && npm run seed` creates 28 demo students with real auth accounts (password `SEED_PASSWORD` from `apps/api/.env`). Demo emails can't receive codes, so the mobile login also offers "Use a password instead".
+**Seed data**: `cd apps/api && npm run seed` creates 28 demo students with real auth accounts (password `SEED_PASSWORD` from `apps/api/.env`). Demo emails can't receive codes: on the phone use "Sign in with a password instead", or print a code with `apps/api/scripts/login-code.ts`.
 
 ## 6. Environment variables
 
 | App | Variable | Value |
 |---|---|---|
 | mobile | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | same Supabase project as web |
-| mobile | `EXPO_PUBLIC_WEB_URL` | the deployed web URL, or in dev the tunnel URL for `http://localhost:5173` (`npx cloudflared tunnel --url http://localhost:5173`) |
+| mobile | `EXPO_PUBLIC_WEB_URL` | the web app (React + Vite, port 5173): the deployed HTTPS URL, or in dev `http://<laptop-ip>:5173` (same Wi-Fi, app run from source) or a tunnel URL (`npx cloudflared tunnel --url http://localhost:5173`). No trailing slash. |
+| api | `WEB_ORIGINS` | comma-separated browser origins allowed to call the API: keep `http://localhost:5173` and add the deployed or tunnel URL |
 | mobile | `EXPO_PUBLIC_USE_MOCKS` | `true` = demo data, no backend needed |
 | web | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | publishable key only |
 | web | `VITE_API_URL` | leave empty in dev: Vite proxies `/api` to `localhost:8080` |
 | api (server only) | `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` | never in web or mobile |
+
+### Demo day: show the web app inside the mobile app
+
+1. `npm run dev` in `apps/api` (port 8080) and in `apps/web` (port 5173; it forwards `/api` to the API).
+2. Phone on the laptop's Wi-Fi: use `http://<laptop Wi-Fi IPv4>:5173` and allow inbound TCP 5173 in Windows Firewall. Otherwise: `npx cloudflared tunnel --url http://localhost:5173` and use the printed `https://….trycloudflare.com` URL (some networks block it; a phone hotspot usually works).
+3. Put that URL in `apps/mobile/.env` as `EXPO_PUBLIC_WEB_URL`, and add its origin to `WEB_ORIGINS` in `apps/api/.env`. Restart the API.
+4. `npx expo start -c --tunnel ngrok` in `apps/mobile` so the new value is bundled, then reload the app.
+5. Sign in on the phone, then open Discover (`/feed`) and Concierge (`/concierge`): they load signed in, with no web tab bar.
+
+The shell trusts only the exact origin in `EXPO_PUBLIC_WEB_URL`, and plain `http://` only in development builds, so the published Expo Go link needs a deployed HTTPS web app.
 
 ## 7. Integration checklist
 
