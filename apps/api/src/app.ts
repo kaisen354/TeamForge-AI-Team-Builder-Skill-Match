@@ -8,6 +8,7 @@ import { errorHandler } from './lib/http.js';
 import { actionsRouter } from './routes/actions.js';
 import { agentRouter } from './routes/agent.js';
 import { briefRouter } from './routes/brief.js';
+import { hackathonsRouter } from './routes/hackathons.js';
 import { matchRouter } from './routes/match.js';
 import { opsRouter } from './routes/ops.js';
 import { profileRouter } from './routes/profile.js';
@@ -39,6 +40,7 @@ export function createApp() {
   app.use('/actions', actionsRouter);
   app.use('/brief', briefRouter);
   app.use('/agent-ops', opsRouter);
+  app.use('/hackathons', hackathonsRouter);
   app.use(teamsRouter);
   app.use(profileRouter);
 
