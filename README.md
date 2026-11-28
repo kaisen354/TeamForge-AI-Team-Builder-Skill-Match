@@ -246,7 +246,7 @@ The chain is **primary → fallback → deterministic code**. After a 429, 5xx o
 |---|---|---|---|
 | **Mobile shell** | Expo SDK 58 (React Native) | The managed workflow limits some native modules, but it's far faster to build | `expo prebuild` for custom native code |
 | **Web layer** | React pages in a WebView, Tailwind v4 | No SEO and some WebView latency, but one codebase for web and phone | Make the busiest screens fully native |
-| **Agent runtime** | Custom graph runner (not LangGraph) | Ten small nodes and our own interrupts, but simple to debug and fits serverless | Add nodes through the same approval pipeline |
+| **Agent runtime** | LangGraph (`@langchain/langgraph`) state graphs: the concierge (`agent/graph.ts`) and the follow-up agent (`agent/followup.ts`) | One more dependency, in exchange for typed shared state, conditional edges and a graph you can print (`GET /api/agent/graph`) | Checkpointer and interrupts for human-in-the-loop resumes |
 | **LLM access** | Vercel AI SDK v7, multi-provider | One more abstraction, in exchange for swapping providers by env | Per-node provider choice from Agent Ops evals |
 | **Database & auth** | Supabase (Postgres, pgvector, Auth, RLS, Realtime, pg_cron, pg_net) | Vendor and free-tier limits, in exchange for speed | Plain Postgres: moves to Cloud SQL / RDS without a rewrite |
 | **Events** | Postgres outbox + pg_net + pg_cron | Not a dedicated queue, but transactional with the data | Move to a queue service at scale |
