@@ -93,6 +93,12 @@ function statusOf(error: unknown): number | undefined {
 
 export type AiResult<T> = { output: T; provider: Exclude<ProviderName, 'none'> };
 
+/** AbortSignal.timeout throws a TimeoutError (sometimes wrapped by the SDK's retry error). */
+function isTimeout(error: unknown): boolean {
+  const e = error as { name?: string; message?: string; lastError?: unknown } | undefined;
+  return e?.name === 'TimeoutError' || /aborted due to timeout/i.test(e?.message ?? '') || (!!e?.lastError && isTimeout(e.lastError));
+}
+
 /**
  * Structured output through the provider chain. Returns null when every provider failed
  * (or none is configured), so the caller runs its deterministic fallback instead.
@@ -128,6 +134,7 @@ export async function generateStructured<T>(opts: {
       const { output } = await generateText({
         model: models.get(p)![opts.tier],
         maxRetries: opts.maxRetries ?? 1,
+        abortSignal: AbortSignal.timeout(env.LLM_TIMEOUT_MS),
         instructions: opts.instructions,
         ...input,
         output: Output.object({ schema: opts.schema }),
@@ -137,7 +144,8 @@ export async function generateStructured<T>(opts: {
     } catch (error) {
       bump(aiStats.failures, p);
       const status = statusOf(error);
-      if (status === 429 || (status !== undefined && status >= 500)) coolUntil.set(p, Date.now() + COOLDOWN_MS);
+      // A timeout means the provider is overloaded too: skip it for the cooldown so later calls fall back at once
+      if (status === 429 || (status !== undefined && status >= 500) || isTimeout(error)) coolUntil.set(p, Date.now() + COOLDOWN_MS);
       aiStats.lastError = `${opts.label} via ${p}: ${error instanceof Error ? error.message.slice(0, 200) : String(error)}`;
       console.warn(`[ai] ${aiStats.lastError}`);
     }

@@ -12,6 +12,8 @@ const schema = z.object({
   // With no key at all the API runs in deterministic mode (rules only, still fully usable).
   LLM_PROVIDER: z.enum(PROVIDERS).optional(),
   LLM_FALLBACK_PROVIDER: z.enum(PROVIDERS).optional(),
+  /** Max wait per LLM / embedding call; after this we fall back (next provider, then deterministic). */
+  LLM_TIMEOUT_MS: z.coerce.number().default(8000),
   LLM_SMART_MODEL: z.string().min(1).optional(), // overrides the provider's default planner model
   LLM_FAST_MODEL: z.string().min(1).optional(), // overrides the provider's default scorer/drafter model
   GEMINI_API_KEY: z.string().min(1).optional(),
