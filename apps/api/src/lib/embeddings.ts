@@ -1,6 +1,7 @@
 import { embed, embedMany } from 'ai';
 import { EMBEDDING_DIM, embedOptions, embeddingModel } from './ai.js';
 import { admin, check, must } from './supabase.js';
+import { env } from '../env.js';
 
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -22,7 +23,7 @@ export async function embedText(text: string): Promise<number[] | null> {
 export async function embedTexts(texts: string[]): Promise<(number[] | null)[]> {
   if (texts.length === 0 || !embeddingModel) return texts.map(() => null);
   try {
-    const { embeddings } = await embedMany({ model: embeddingModel, values: texts, maxRetries: 2, providerOptions: embedOptions });
+    const { embeddings } = await embedMany({ model: embeddingModel, values: texts, maxRetries: 2, providerOptions: embedOptions, abortSignal: AbortSignal.timeout(env.LLM_TIMEOUT_MS) });
     return embeddings.map(checkDims);
   } catch (error) {
     console.warn('[embeddings] failed, matching without semantic similarity', error);
